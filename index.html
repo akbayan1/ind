@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Органайзер — Неделя</title>
+
+  <style>
+    :root{
+      --bg:#f4f5ff;
+      --sheet:#ffffff;
+      --ink:#111827;
+      --muted:#6b7280;
+      --bar:#2563eb;
+      --barText:#f9fafb;
+      --line:#d4ddf2;
+      --card:#f3f4ff;
+      --cardBorder:#d7dde6;
+      --accent:#2563eb;
+      --accentSoft:rgba(37,99,235,.07);
+      --ok:#16a34a;
+      --soft:#f9fafb;
+      --danger:#fb7185;
+      --dangerBg:#ffe4e6;
+      --today:#f97316;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;}
+    body{
+      background:radial-gradient(circle at top,#e5eeff 0,#f4f5ff 45%,#edf2ff 100%);
+      color:var(--ink);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      overflow-x:hidden; 
+    }
+
+    /* ТЕПЕРЬ ширина = почти весь экран */
+    .wrap{
+      max-width:100%;
+      margin:0 auto;
+      padding:12px 16px;
+    }
+    .sheet{
+      background:var(--sheet);
+      border-radius:18px;
+      padding:18px 18px 16px;
+      box-shadow:0 20px 40px rgba(15,23,42,.10);
+      border:1px solid rgba(148,163,184,.35);
+    }
+
+    /* Top */
+    .top{
+      display:flex; gap:10px; align-items:center; justify-content:space-between;
+      flex-wrap:wrap; margin-bottom:14px;
+    }
+    .title{
+      font-weight:900;
+      font-size:20px;
+      letter-spacing:.03em;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .title span.logoDot{
+      width:12px;height:12px;border-radius:999px;
+      background:conic-gradient(from 210deg,#22c55e,#2563eb,#a855f7,#f97316,#22c55e);
+    }
+    .meta{
+      display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:13px; align-items:center
+    }
+    .chip{
+      border:1px dashed var(--line); padding:6px 10px; border-radius:999px; background:#f9fafb;
+      display:flex; align-items:center; gap:8px;
+    }
+    .chip span.label{font-weight:600;}
+    .chip select{
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:6px 8px;
+      background:#ffffff;
+      font:inherit;
+      color:var(--ink);
+      outline:none;
+      min-width:90px;
+    }
+
+    /* Week bar */
+    .weekBar{
+      border-radius:14px;
+      overflow:hidden;
+      margin-bottom:12px;
+      background:linear-gradient(120deg,#60a5fa,#818cf8,#e879f9);
+      color:var(--barText);
+    }
+    .weekHead{
+      padding:10px 14px;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-size:11px;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+    }
+    .weekTitleMain{display:flex; flex-direction:column; gap:2px;}
+    .weekTitleMain span.range{font-size:13px;letter-spacing:0;}
+    .weekTitleMain span.sub{font-size:11px;opacity:.9;}
+    .weekControls{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+    .arrowBtn{
+      border:1px solid rgba(248,250,252,.6);
+      background:rgba(15,23,42,.06);
+      color:#f9fafb;
+      width:34px; height:30px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:900;
+      display:grid; place-items:center;
+      transition:.15s;
+    }
+    .arrowBtn:hover{background:rgba(248,250,252,.22); transform:translateY(-1px);}
+    .noteRow{
+      padding:9px 14px 10px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      background:rgba(249,250,251,.94);
+      border-top:1px solid rgba(148,163,184,.35);
+      color:#111827;
+      font-size:11px;
+    }
+
+    .filterBlock{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .filterLabel{
+      display:flex;
+      align-items:center;
+      gap:5px;
+      font-size:11px;
+      background:#ffffff;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.6);
+    }
+    .filterLabel input{width:14px;height:14px;accent-color:var(--accent);}
+
+    /* View mode pills */
+    .toggle{display:flex; gap:6px; align-items:center; flex-wrap:wrap;}
+    .pill{
+      border:1px solid rgba(148,163,184,.8);
+      background:#e5ecff;
+      padding:5px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:11px;
+      color:#1e293b;
+      transition:.15s;
+    }
+    .pill:hover{background:#dbeafe;}
+    .pill.active{
+      border-color:#2563eb;
+      background:#eff6ff;
+      color:#2563eb;
+      box-shadow:0 0 0 1px rgba(37,99,235,.2);
+    }
+
+    /* Board */
+    .boardWrap{
+      border-radius:16px;
+      overflow:auto;
+      background:var(--soft);
+      max-height:calc(100vh - 260px);
+      min-height:320px;
+      position:relative;
+      border:1px solid var(--line);
+    }
+    .board{
+      display:grid;
+      gap:8px;
+      padding:10px;
+      align-items:start;
+    }
+    .cell{
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      overflow:hidden;
+      position:relative;
+      box-shadow:0 1px 0 rgba(148,163,184,.2);
+      min-width:0;
+    }
+
+    /* Sticky */
+    .stickyLeft{
+      position:sticky;
+      left:0;
+      z-index:50;
+      box-shadow:10px 0 22px rgba(15,23,42,.05);
+    }
+    .stickyTop{
+      position:sticky;
+      top:0;
+      z-index:40;
+      box-shadow:0 10px 20px rgba(15,23,42,.05);
+    }
+    .stickyCorner{z-index:60;}
+
+    .corner{
+      background:#f9fafb;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 10px;
+      font-weight:800;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size:12px;
+    }
+    .corner small{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+    }
+
+    .dayHead{
+      padding:8px 10px 7px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:6px;
+      border-bottom:1px solid var(--line);
+      background:#f9fafb;
+      font-size:12px;
+    }
+    .dayHeadMain{display:flex; align-items:baseline; gap:6px;}
+    .dayHead .dow{
+      color:var(--muted);
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .dayHead .num{font-size:15px;font-weight:900;}
+    .dayHead .mon{color:var(--muted);font-size:11px;font-weight:700;}
+    .dayHead .tagToday{
+      padding:2px 7px;
+      border-radius:999px;
+      background:rgba(249,115,22,.08);
+      color:var(--today);
+      border:1px solid rgba(249,115,22,.45);
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-weight:800;
+    }
+
+    .catHead{
+      padding:9px 10px;
+      background:#e5ecff;
+      color:#111827;
+      font-weight:800;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-size:11px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      min-height:44px;
+    }
+    .badge{
+      background:#ffffff;
+      border:1px solid rgba(148,163,184,.9);
+      padding:3px 8px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:11px;
+    }
+
+    .tasks{
+      padding:8px 8px 6px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      height:190px;
+      overflow:auto;
+      background:#ffffff;
+    }
+    .task{
+      border:1px solid var(--cardBorder);
+      background:var(--card);
+      border-radius:10px;
+      padding:7px 7px 7px 9px;
+      display:flex;
+      gap:6px;
+      align-items:flex-start;
+      word-wrap:break-word;
+    }
+    .task:hover{
+      border-color:rgba(129,140,248,.9);
+      box-shadow:0 0 0 1px rgba(129,140,248,.3);
+    }
+    .task input[type="checkbox"]{
+      margin-top:2px;
+      width:16px; height:16px;
+      accent-color:var(--ok);
+      flex:0 0 auto;
+      cursor:pointer;
+    }
+    .task textarea{
+      width:100%;
+      min-height:32px;
+      resize:vertical;
+      border:none; outline:none;
+      background:transparent;
+      font:inherit;
+      color:var(--ink);
+      line-height:1.25;
+      font-size:13px;
+    }
+    .del{
+      border:none;
+      background:transparent;
+      cursor:pointer;
+      color:#9ca3af;
+      font-weight:900;
+      padding:0 4px;
+      border-radius:8px;
+      flex:0 0 auto;
+      margin-top:1px;
+    }
+    .del:hover{background:rgba(15,23,42,.06);color:#4b5563;}
+
+    .emptyHint{
+      color:var(--muted);
+      font-size:12px;
+      border-radius:10px;
+      border:1px dashed var(--line);
+      padding:8px 8px;
+      background:#f9fafb;
+    }
+    .allDone{
+      color:#16a34a;
+      font-size:12px;
+      border-radius:10px;
+      border:1px dashed rgba(34,197,94,.6);
+      padding:8px 8px;
+      background:#ecfdf5;
+    }
+
+    .cellFooter{
+      border-top:1px solid var(--line);
+      background:#ffffff;
+      padding:7px 8px;
+      display:flex;
+      gap:6px;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border:1px solid var(--line);
+      background:#f9fafb;
+      padding:6px 9px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:800;
+      font-size:11px;
+      white-space:nowrap;
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+    .btn span.plus{font-size:13px;}
+    .btn:hover{border-color:rgba(148,163,184,1);background:#eef2ff;}
+
+    .todayCell{
+      box-shadow:0 0 0 2px rgba(249,115,22,.35);
+      border-color:rgba(249,115,22,.6);
+    }
+
+    .appControls{ margin-top:12px; display:flex; justify-content:center; }
+    .resetBtn{
+      border:1px solid rgba(248,113,113,.8);
+      background:var(--dangerBg);
+      padding:9px 18px;
+      border-radius:999px;
+      cursor:pointer;
+      font-weight:900;
+      transition:.15s;
+      font-size:13px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:#b91c1c;
+    }
+    .resetBtn:hover{background:#fecaca;transform:translateY(-1px);}
+    .hint{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:11px;
+      text-align:center;
+    }
+
+    @media (max-width:520px){
+      .wrap{padding:10px}
+      .sheet{padding:14px 12px}
+      .title{font-size:17px}
+      .boardWrap{
+        max-height:none;
+        height:auto;
+      }
+      .tasks{height:170px;}
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="sheet">
+
+    <div class="top">
+      <div class="title">
+        <span class="logoDot"></span>
+        <span>Органайзер на неделю </span>
+      </div>
+
+      <div class="meta">
+        <div class="chip">
+          <span class="label">Месяц</span>
+          <select id="monthSelect"></select>
+        </div>
+        <div class="chip">
+          <span class="label">Год</span>
+          <select id="yearSelect"></select>
+        </div>
+      </div>
+    </div>
+
+    <section class="weekBar" aria-label="Неделя">
+      <div class="weekHead">
+        <div class="weekTitleMain">
+          <span class="range" id="weekTitleRange">Неделя</span>
+          <span class="sub" id="weekTitleSub">Выбери режим и планируй по дням</span>
+        </div>
+        <div class="weekControls">
+          <button class="arrowBtn" type="button" title="Предыдущая неделя" onclick="prevWeek()">←</button>
+          <button class="arrowBtn" type="button" title="Следующая неделя" onclick="nextWeek()">→</button>
+        </div>
+      </div>
+
+      <div class="noteRow">
+        <div><strong>Подсказка:</strong> категории слева, дни сверху. Внутри ячейки — отдельный скролл.</div>
+        <div class="filterBlock">
+          <label class="filterLabel">
+            <input type="checkbox" id="showOnlyActive">
+            <span>Только невыполненные</span>
+          </label>
+          <div class="toggle" aria-label="Вид">
+            <button class="pill" id="mode7" type="button" onclick="setViewMode(7)">7 дней</button>
+            <button class="pill" id="mode3" type="button" onclick="setViewMode(3)">3 дня</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="boardWrap" id="boardWrap">
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="appControls">
+      <button class="resetBtn" type="button" onclick="resetAll()">🗑 Сбросить всё</button>
+    </div>
+
+    <div class="hint">
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "weeklyBoardOrganizer_v7_responsive";
+
+  const monthNames = [
+    "Январь","Февраль","Март","Апрель","Май","Июнь",
+    "Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"
+  ];
+  const COLS = [
+    { key:"analysis", label:"Анализ" },
+    { key:"org",     label:"Орг. часть" },
+    { key:"current", label:"Текущие" },
+  ];
+  const weekShort = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+
+  function pad2(n){ return String(n).padStart(2,"0"); }
+  function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+  function monthKey(y,m){ return `${y}-${pad2(m+1)}`; }
+  function ymd(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+  function dowMonFirst(dateObj){ return (dateObj.getDay()+6)%7; }
+  function startOfWeekMon(dateObj){
+    const d=new Date(dateObj.getFullYear(),dateObj.getMonth(),dateObj.getDate());
+    const shift=dowMonFirst(d);
+    d.setDate(d.getDate()-shift);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+
+  function loadStore(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      return raw?JSON.parse(raw):{selected:null,months:{},weekStart:null,viewMode:null,showOnly:false};
+    }catch{
+      return {selected:null,months:{},weekStart:null,viewMode:null,showOnly:false};
+    }
+  }
+  function saveStore(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(store)); }
+  let store=loadStore();
+
+  const monthSelect=document.getElementById("monthSelect");
+  const yearSelect=document.getElementById("yearSelect");
+  const boardEl=document.getElementById("board");
+  const mode7Btn=document.getElementById("mode7");
+  const mode3Btn=document.getElementById("mode3");
+  const weekTitleRange=document.getElementById("weekTitleRange");
+  const weekTitleSub=document.getElementById("weekTitleSub");
+  const showOnlyCheckbox=document.getElementById("showOnlyActive");
+
+  const today=new Date();
+  const todayStr=ymd(today);
+
+  function ensureMonthExists(year,monthIndex){
+    const key=monthKey(year,monthIndex);
+    const total=daysInMonth(year,monthIndex);
+    if(!store.months[key]){
+      const tasksByDay={};
+      for(let d=1;d<=total;d++){
+        tasksByDay[String(d)]={analysis:[],org:[],current:[]};
+      }
+      store.months[key]={tasksByDay};
+      saveStore();
+    }else{
+      const md=store.months[key];
+      md.tasksByDay ??= {};
+      for(let d=1;d<=total;d++){
+        const k=String(d);
+        md.tasksByDay[k] ??= {analysis:[],org:[],current:[]};
+        for(const c of COLS) md.tasksByDay[k][c.key] ??= [];
+      }
+      saveStore();
+    }
+    return store.months[key];
+  }
+
+  function getDayBucket(dateObj){
+    const y=dateObj.getFullYear(), m=dateObj.getMonth(), d=dateObj.getDate();
+    const md=ensureMonthExists(y,m);
+    return md.tasksByDay[String(d)];
+  }
+
+  function initSelects(){
+    monthSelect.innerHTML=monthNames.map((m,i)=>`<option value="${i}">${m}</option>`).join("");
+    const now=new Date();
+    const start=now.getFullYear()-5;
+    const end=now.getFullYear()+10;
+    let opts="";
+    for(let y=start;y<=end;y++) opts+=`<option value="${y}">${y}</option>`;
+    yearSelect.innerHTML=opts;
+
+    if(!store.selected){
+      store.selected={year:now.getFullYear(),month:now.getMonth()};
+      saveStore();
+    }
+    yearSelect.value=String(store.selected.year);
+    monthSelect.value=String(store.selected.month);
+
+    monthSelect.addEventListener("change",onMonthYearChange);
+    yearSelect.addEventListener("change",onMonthYearChange);
+
+    showOnlyCheckbox.checked=!!store.showOnly;
+    showOnlyCheckbox.addEventListener("change",()=>{
+      store.showOnly=showOnlyCheckbox.checked;
+      saveStore();
+      renderAll();
+    });
+  }
+
+  function onMonthYearChange(){
+    store.selected={
+      year:Number(yearSelect.value),
+      month:Number(monthSelect.value)
+    };
+    saveStore();
+    const first=new Date(store.selected.year,store.selected.month,1);
+    store.weekStart=ymd(startOfWeekMon(first));
+    saveStore();
+    renderAll();
+  }
+
+  function getWeekStart(){
+    if(!store.weekStart){
+      const now=new Date();
+      store.weekStart=ymd(startOfWeekMon(now));
+      saveStore();
+    }
+    const [Y,M,D]=store.weekStart.split("-").map(Number);
+    return new Date(Y,M-1,D);
+  }
+  function setWeekStart(dMon){
+    store.weekStart=ymd(dMon);
+    saveStore();
+  }
+
+  function prevWeek(){ const ws=getWeekStart(); ws.setDate(ws.getDate()-7); setWeekStart(ws); renderAll(); }
+  function nextWeek(){ const ws=getWeekStart(); ws.setDate(ws.getDate()+7); setWeekStart(ws); renderAll(); }
+  window.prevWeek=prevWeek;
+  window.nextWeek=nextWeek;
+
+  /* АВТО-РЕЖИМ: до 1400px – по умолчанию 3 дня */
+  function autoViewMode(){ return (window.innerWidth<1400)?3:7; }
+
+  function setViewMode(n){
+    store.viewMode=n;
+    saveStore();
+    renderAll();
+  }
+  window.setViewMode=setViewMode;
+
+  function applyViewModeButtons(n){
+    mode7Btn.classList.toggle("active",n===7);
+    mode3Btn.classList.toggle("active",n===3);
+  }
+
+  function pickThreeDays(fullWeek){
+    const todayYMD=todayStr;
+    let idxToday=fullWeek.findIndex(d=>ymd(d)===todayYMD);
+    if(idxToday===-1) return fullWeek.slice(0,3);
+    let start=idxToday-1;
+    if(start<0) start=0;
+    if(start+3>7) start=7-3;
+    return fullWeek.slice(start,start+3);
+  }
+
+  function renderAll(){
+    if(!store.selected){
+      const now=new Date();
+      store.selected={year:now.getFullYear(),month:now.getMonth()};
+      saveStore();
+      yearSelect.value=String(store.selected.year);
+      monthSelect.value=String(store.selected.month);
+    }
+
+    let viewMode=store.viewMode || autoViewMode();
+    /* если экран <1400 и выбран 7-дневный режим, мягко переключаем на 3 дня */
+    if(window.innerWidth<1400 && viewMode===7){
+      viewMode=3;
+    }
+    store.viewMode=viewMode;
+    saveStore();
+    applyViewModeButtons(viewMode);
+
+    const ws=getWeekStart();
+    const fullWeek=[];
+    for(let i=0;i<7;i++){
+      const d=new Date(ws);
+      d.setDate(ws.getDate()+i);
+      fullWeek.push(d);
+    }
+    let days=fullWeek;
+    if(viewMode===3) days=pickThreeDays(fullWeek);
+
+    const we=fullWeek[6];
+    weekTitleRange.textContent =
+      `Неделя: ${ws.getDate()} ${monthNames[ws.getMonth()]} — ${we.getDate()} ${monthNames[we.getMonth()]} ${we.getFullYear()}`;
+
+    const inThisWeek=fullWeek.some(d=>ymd(d)===todayStr);
+    weekTitleSub.textContent=inThisWeek
+      ? "Сегодня подсвечен. В режиме 3 дня окно крутится вокруг него."
+      : "Сегодня вне этой недели — можно листать стрелками.";
+
+    const leftW=(window.innerWidth<520)?150:180;
+    boardEl.style.gridTemplateColumns = `${leftW}px repeat(${days.length}, 1fr)`;
+
+    renderBoard(days,fullWeek);
+  }
+
+  function renderBoard(days,fullWeek){
+    boardEl.innerHTML="";
+
+    const corner=document.createElement("div");
+    corner.className="corner stickyLeft stickyTop stickyCorner";
+    corner.innerHTML=`<div>Категории</div><small>ПН–ВС</small>`;
+    boardEl.appendChild(corner);
+
+    for(const d of days){
+      const idx=dowMonFirst(d);
+      const isToday=ymd(d)===todayStr;
+      const head=document.createElement("div");
+      head.className="cell stickyTop"+(isToday?" todayCell":"");
+      head.innerHTML=`
+        <div class="dayHead">
+          <div class="dayHeadMain">
+            <span class="dow">${weekShort[idx]}</span>
+            <span class="num">${d.getDate()}</span>
+            <span class="mon">${monthNames[d.getMonth()]}</span>
+          </div>
+          ${isToday ? '<span class="tagToday">сегодня</span>' : ""}
+        </div>
+      `;
+      boardEl.appendChild(head);
+    }
+
+    for(const col of COLS){
+      const cat=document.createElement("div");
+      cat.className="cell stickyLeft";
+      const weekCount=countTasks(col.key,fullWeek);
+      cat.innerHTML=`<div class="catHead"><span>${col.label}</span><span class="badge">${weekCount}</span></div>`;
+      boardEl.appendChild(cat);
+
+      for(const dateObj of days){
+        const isToday=ymd(dateObj)===todayStr;
+        const cell=document.createElement("div");
+        cell.className="cell"+(isToday?" todayCell":"");
+
+        const tasksWrap=document.createElement("div");
+        tasksWrap.className="tasks";
+
+        const bucket=getDayBucket(dateObj);
+        const arr=bucket[col.key];
+        const arrToShow=store.showOnly ? arr.filter(t=>!t.done) : arr;
+
+        if(arrToShow.length===0){
+          if(arr.length===0){
+            const empty=document.createElement("div");
+            empty.className="emptyHint";
+            empty.textContent="Пока нет задач. Нажми «+ Добавить», чтобы запланировать.";
+            tasksWrap.appendChild(empty);
+          }else{
+            const allDone=document.createElement("div");
+            allDone.className="allDone";
+            allDone.textContent="Все задачи по этой категории выполнены 🎉";
+            tasksWrap.appendChild(allDone);
+          }
+        }else{
+          arrToShow.forEach(t=>{
+            const realIndex=arr.indexOf(t);
+            tasksWrap.appendChild(taskEl(dateObj,col.key,realIndex,t));
+          });
+        }
+
+        const footer=document.createElement("div");
+        footer.className="cellFooter";
+        footer.innerHTML=`
+          <button class="btn" type="button"><span class="plus">＋</span>Добавить</button>
+          <button class="btn" type="button">Очистить выполн.</button>
+        `;
+        const [addBtn,clearBtn]=footer.querySelectorAll("button");
+        addBtn.addEventListener("click",()=>addTaskForDate(dateObj,col.key));
+        clearBtn.addEventListener("click",()=>clearDoneForDate(dateObj,col.key));
+
+        cell.appendChild(tasksWrap);
+        cell.appendChild(footer);
+        boardEl.appendChild(cell);
+      }
+    }
+  }
+
+  function countTasks(colKey,days){
+    let total=0;
+    for(const d of days) total+=getDayBucket(d)[colKey].length;
+    return total;
+  }
+
+  function taskEl(dateObj,colKey,idx,task){
+    const row=document.createElement("div");
+    row.className="task";
+    row.innerHTML=`
+      <input type="checkbox" ${task.done?"checked":""} aria-label="Выполнено">
+      <textarea placeholder="Новая задача…"></textarea>
+      <button class="del" type="button" title="Удалить">✕</button>
+    `;
+    const cb=row.querySelector('input[type="checkbox"]');
+    const ta=row.querySelector("textarea");
+    const del=row.querySelector(".del");
+
+    ta.value=task.text||"";
+
+    cb.addEventListener("change",()=>{
+      const bucket=getDayBucket(dateObj);
+      bucket[colKey][idx].done=cb.checked;
+      saveStore();
+    });
+    ta.addEventListener("input",()=>{
+      const bucket=getDayBucket(dateObj);
+      bucket[colKey][idx].text=ta.value;
+      saveStore();
+    });
+    del.addEventListener("click",()=>{
+      const bucket=getDayBucket(dateObj);
+      bucket[colKey].splice(idx,1);
+      saveStore();
+      renderAll();
+    });
+
+    return row;
+  }
+
+  function addTaskForDate(dateObj,colKey){
+    const bucket=getDayBucket(dateObj);
+    bucket[colKey].push({text:"",done:false});
+    saveStore();
+    renderAll();
+  }
+
+  function clearDoneForDate(dateObj,colKey){
+    const y=dateObj.getFullYear(), m=dateObj.getMonth(), d=dateObj.getDate();
+    const md=ensureMonthExists(y,m);
+    md.tasksByDay[String(d)][colKey]=md.tasksByDay[String(d)][colKey].filter(t=>!t.done);
+    saveStore();
+    renderAll();
+  }
+
+  function resetAll(){
+    if(confirm("Ты точно хочешь удалить ВСЕ данные для органайзера?")){
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  }
+  window.resetAll=resetAll;
+
+  initSelects();
+  if(!store.weekStart){
+    const now=new Date();
+    store.weekStart=ymd(startOfWeekMon(now));
+    saveStore();
+  }
+  if(!store.viewMode){
+    store.viewMode=autoViewMode();
+    saveStore();
+  }
+  window.addEventListener("resize",()=>{ renderAll(); });
+
+  renderAll();
+</script>
+</body>
+</html>
